@@ -60,7 +60,8 @@ jobs:
           EOF
 
       - name: Import project
-        run: "$HOME/.local/share/godot/godot" --headless --editor --path . --quit
+        run: >-
+          "$HOME/.local/share/godot/godot" --headless --editor --path . --quit
 
       - name: Export Android APK
         run: |
