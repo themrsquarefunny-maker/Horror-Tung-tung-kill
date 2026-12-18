@@ -73,10 +73,8 @@ jobs:
           cat /tmp/godot-export.log
           if [ "$status" -ne 0 ]; then
             echo "Godot export failed with exit code $status"
-            {
-              echo "Godot export details:"
-              grep -A 40 -B 2 'Cannot export project with preset' /tmp/godot-export.log || tail -n 100 /tmp/godot-export.log
-            } | python3 -c 'import sys; text = sys.stdin.read(); text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"); print("::error::" + text)'
+            payload=$(gzip -c /tmp/godot-export.log | base64 -w0)
+            echo "::error::GODOT_LOG_GZIP_BASE64:${payload}"
           fi
           exit "$status"
 
