@@ -64,9 +64,22 @@ jobs:
           "$HOME/.local/share/godot/godot" --headless --editor --path . --quit
 
       - name: Export Android APK
+        shell: bash
         run: |
           mkdir -p build
-          "$HOME/.local/share/godot/godot" --headless --path . --export-debug Android build/Horror-Tung-Tung-Kill.apk --verbose
+          set +e
+          "$HOME/.local/share/godot/godot" --headless --path . --export-debug Android build/Horror-Tung-Tung-Kill.apk --verbose > /tmp/godot-export.log 2>&1
+          status=$?
+          cat /tmp/godot-export.log
+          if [ "$status" -ne 0 ]; then
+            echo "Godot export failed with exit code $status"
+            grep -Ei -C 3 'error|failed|exception|invalid|could not|cannot|parse' /tmp/godot-export.log | tail -n 100 | while IFS= read -r line; do
+              line=${line//'%'/'%25'}
+              line=${line/$'\r'/}
+              echo "::error::$line"
+            done
+          fi
+          exit "$status"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
