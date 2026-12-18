@@ -73,7 +73,10 @@ jobs:
           cat /tmp/godot-export.log
           if [ "$status" -ne 0 ]; then
             echo "Godot export failed with exit code $status"
-            grep -Ei -C 3 'error|failed|exception|invalid|could not|cannot|parse' /tmp/godot-export.log | tail -n 100 | while IFS= read -r line; do
+            {
+              grep -Ei -A 80 -B 5 'configuration errors|ERROR:|cannot connect' /tmp/godot-export.log
+              tail -n 50 /tmp/godot-export.log
+            } | while IFS= read -r line; do
               line=${line//'%'/'%25'}
               line=${line/$'\r'/}
               echo "::error::$line"
